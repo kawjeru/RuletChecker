@@ -321,8 +321,13 @@ $worker.add_RunWorkerCompleted({
     $start.IsEnabled = $true
     if ($e.Error) {
         $status.Text = 'Ошибка сканирования'
-        $sub.Text = $e.Error.Exception.Message
-        $log.AppendText("ОШИБКА: $($e.Error.Exception.Message)`r`n")
+        $details = $e.Error.ToString()
+        if ($e.Error.Exception.InnerException) {
+            $details += "`r`nВнутренняя ошибка: " + $e.Error.Exception.InnerException.ToString()
+        }
+        if ($e.Error.ScriptStackTrace) { $details += "`r`nСтек PowerShell: " + $e.Error.ScriptStackTrace }
+        $sub.Text = $details
+        $log.AppendText("ОШИБКА ПОЛНОСТЬЮ:`r`n$details`r`n")
         return
     }
     $data = $e.Result
